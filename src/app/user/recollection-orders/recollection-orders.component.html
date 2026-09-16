@@ -2,7 +2,7 @@
   <div class="max-w-[1200px] mx-auto flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 md:gap-3 shrink-0">
       <img class="h-9 w-9 object-contain" src="/images/lavanderiapro-logo-mark.png" alt="" aria-hidden="true">
-      <h2 class="text-lg md:text-xl font-bold leading-tight tracking-tight whitespace-nowrap">Lavanderiaatucasa</h2>
+      <h2 class="text-lg md:text-xl font-bold leading-tight tracking-tight whitespace-nowrap">Lavandería a tu casa</h2>
     </div>
     <div class="flex items-center gap-3 md:gap-6">
       <button class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 md:hidden" type="button" (click)="toggleMobileMenu()">
@@ -38,12 +38,10 @@
             <span class="material-symbols-outlined">person</span> Perfil </a>
           <a class="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/address" (click)="closeMobileMenu()">
             <span class="material-symbols-outlined">location_on</span> Direcciones </a>
-          <a class="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/payment-methods" (click)="closeMobileMenu()">
-            <span class="material-symbols-outlined">payments</span> Métodos de Pago </a>
           <a class="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/coupons" (click)="closeMobileMenu()">
             <span class="material-symbols-outlined">local_offer</span> Cupones </a>
           <a class="sidebar-link-active  flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/recollection-orders" (click)="closeMobileMenu()">
-            <span class="material-symbols-outlined">history</span> Historial de Pedidos </a>
+            <span class="material-symbols-outlined">receipt_long</span> Mis pedidos </a>
           <div class="border-t border-slate-100 dark:border-slate-800 my-2"></div>
           <a class="flex items-center gap-3 px-6 py-4 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 font-bold transition-colors" href="" (click)="closeMobileMenu(); util.logout()">
             <span class="material-symbols-outlined">logout</span> Cerrar Sesión </a>
@@ -243,8 +241,12 @@
 
     }
   } @empty {
-    <div class="text-center py-10">
-      <p class="text-slate-400 text-sm italic">No tienes pedidos activos en este momento.</p>
+    <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-10 shadow-sm text-center">
+      <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400 mb-4">
+        <span class="material-symbols-outlined text-3xl">local_shipping</span>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Aún no tienes pedidos activos</h3>
+      <p class="text-sm text-slate-500">Cuando programes una recolección, podrás seguir el estado de tu servicio desde aquí.</p>
     </div>
   }
 </div>
@@ -421,8 +423,12 @@
       </div>
     }
   } @empty {
-    <div class="text-center py-10 text-slate-400">
-      <p class="text-sm">No tienes pedidos finalizados todavía.</p>
+    <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-10 shadow-sm text-center">
+      <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400 mb-4">
+        <span class="material-symbols-outlined text-3xl">task_alt</span>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Aún no tienes pedidos finalizados</h3>
+      <p class="text-sm text-slate-500">Cuando terminemos un servicio, su resumen aparecerá aquí.</p>
     </div>
   }
 </div>
@@ -475,7 +481,7 @@
       <div class="col-span-1 md:col-span-1">
         <div class="flex items-center gap-3 mb-6">
           <span class="material-symbols-outlined text-3xl text-primary">local_laundry_service</span>
-          <h2 class="text-xl font-black uppercase tracking-tight">Lavanderiaatucasa</h2>
+          <h2 class="text-xl font-black uppercase tracking-tight">Lavandería a tu casa</h2>
         </div>
         <p class="text-slate-400 text-sm leading-relaxed">Cuidado experto y puntualidad garantizada. Servicio premium a domicilio en toda la ciudad.</p>
       </div>
@@ -487,9 +493,6 @@
           </li>
           <li>
             <a class="hover:text-white transition-colors" routerLink="/address">Direcciones</a>
-          </li>
-          <li>
-            <a class="hover:text-white transition-colors" routerLink="/payment-methods">Métodos de Pago</a>
           </li>
           <li>
             <a class="hover:text-white transition-colors" routerLink="/coupons">Cupones</a>
@@ -520,7 +523,7 @@
       </div>
     </div>
     <div class="pt-8 border-t border-slate-800 text-slate-500 text-xs flex flex-col md:flex-row justify-between items-center gap-4">
-      <p>© 2024 Lavanderiaatucasa. Todos los derechos reservados.</p>
+      <p>© 2024 Lavandería a tu casa. Todos los derechos reservados.</p>
       <div class="flex gap-8">
         <a class="hover:text-white" href="#">Política de Privacidad</a>
         <a class="hover:text-white" href="#">Términos de Servicio</a>

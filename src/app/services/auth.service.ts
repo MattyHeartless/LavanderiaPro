@@ -21,10 +21,12 @@ export interface GoogleLoginRequest {
 
 export interface LoginResponse {
   id?: string;
-  userId: string;
+  userId?: string;
   email: string;
   fullName: string;
-  phoneNumber:string;
+  phoneNumber: string;
+  accessToken?: string;
+  authenticationProvider?: 'Password' | 'Google';
 }
 
 export interface UserCoupon {
@@ -49,12 +51,9 @@ export interface UpdateRequest {
   email?: string;
   fullName?: string;
   phoneNumber?: string;
-  currentPassword?: string;
-  newPassword?: string;
 }
 
 export interface ChangePasswordRequest {
-  email: string;
   currentPassword: string;
   newPassword: string;
 }
@@ -119,13 +118,24 @@ export class AuthService {
     return this.http.put<LoginResponse>(`${this.authUrl}/update-user/${data.id}`, data).pipe(
       tap((updatedUser) => {
         const rememberUser = !!localStorage.getItem(this.sessionStorageKey);
-        this.setStoredUserSession(updatedUser, rememberUser);
+        const currentUser = this.getStoredUserSession();
+        this.setStoredUserSession({ ...currentUser, ...updatedUser }, rememberUser);
       })
     );
   }
 
   changePassword(data: ChangePasswordRequest) {
     return this.http.post(`${this.authUrl}/change-password`, data);
+  }
+
+  getCurrentUser() {
+    return this.http.get<LoginResponse>(`${this.authUrl}/me`).pipe(
+      tap((currentUser) => {
+        const existingUser = this.getStoredUserSession();
+        const rememberUser = !!localStorage.getItem(this.sessionStorageKey);
+        this.setStoredUserSession({ ...existingUser, ...currentUser }, rememberUser);
+      })
+    );
   }
 
   getUserCoupons(userId: string) {

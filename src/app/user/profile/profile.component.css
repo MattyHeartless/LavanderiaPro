@@ -16,6 +16,11 @@
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); /* focus:ring-2 focus:ring-primary/20 */
 }
 
+.phone-required {
+  border-color: var(--brand, #0f766e) !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, .14);
+}
+
 /* Dark mode overrides */
 .dark .input-field {
   border-color: #374151;      /* dark:border-slate-700 */

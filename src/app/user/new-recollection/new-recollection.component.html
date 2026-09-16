@@ -3,7 +3,7 @@
     
     <div class="flex items-center gap-2 md:gap-3 shrink-0">
       <img class="h-9 w-9 object-contain" src="/images/lavanderiapro-logo-mark.png" alt="" aria-hidden="true">
-      <h2 class="text-lg md:text-xl font-bold leading-tight tracking-tight whitespace-nowrap">Lavanderiaatucasa</h2>
+      <h2 class="text-lg md:text-xl font-bold leading-tight tracking-tight whitespace-nowrap">Lavandería a tu casa</h2>
     </div>
 
     <app-account-menu></app-account-menu>
@@ -25,12 +25,10 @@
           <span class="material-symbols-outlined">person</span> Perfil </a>
         <a class="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/address" (click)="closeMobileMenu()">
           <span class="material-symbols-outlined">location_on</span> Direcciones </a>
-        <a class="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/payment-methods" (click)="closeMobileMenu()">
-          <span class="material-symbols-outlined">payments</span> Métodos de Pago </a>
         <a class="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/coupons" (click)="closeMobileMenu()">
           <span class="material-symbols-outlined">local_offer</span> Cupones </a>
         <a class="flex items-center gap-3 px-6 py-4 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold transition-colors" href="" routerLink="/recollection-orders" (click)="closeMobileMenu()">
-          <span class="material-symbols-outlined">history</span> Historial de Pedidos </a>
+          <span class="material-symbols-outlined">receipt_long</span> Mis pedidos </a>
         <div class="border-t border-slate-100 dark:border-slate-800 my-2"></div>
         <a class="flex items-center gap-3 px-6 py-4 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 font-bold transition-colors" href="" (click)="closeMobileMenu(); util.logout()">
           <span class="material-symbols-outlined">logout</span> Cerrar Sesión </a>
@@ -45,6 +43,22 @@
         <h1 class="text-3xl font-black text-slate-900 dark:text-white mb-2">Programar Nueva Recolección</h1>
         <p class="text-slate-500">Completa los pasos para agendar tu servicio de lavandería profesional.</p>
       </div>
+      @if (shouldShowPhoneReminder) {
+        <section class="phone-reminder mb-10" aria-labelledby="phone-reminder-title">
+          <div class="phone-reminder__signal" aria-hidden="true">
+            <span class="material-symbols-outlined">phone_in_talk</span>
+          </div>
+          <div class="phone-reminder__copy">
+            <p class="phone-reminder__eyebrow">Actualizaciones de tu pedido</p>
+            <h2 id="phone-reminder-title">Agrega tu celular antes de confirmar</h2>
+            <p>Te enviaremos por este medio los cambios de estado de tu recolección y entrega.</p>
+          </div>
+          <button type="button" class="phone-reminder__cta" (click)="goToProfileForPhone()">
+            Agregar celular
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </button>
+        </section>
+      }
       <nav class="flex items-center gap-4 mb-10 overflow-x-auto pb-2 scrollbar-hide">
         <div class="flex items-center gap-2 shrink-0 border-b-2 border-primary pb-2 pr-4">
           <span class="w-6 h-6 rounded-full bg-primary text-white text-[10px] flex items-center justify-center font-bold">1</span>
@@ -386,36 +400,14 @@
         </section>
         <section>
           <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6">5. Método de Pago</h2>
-        <div class="space-y-3">
-  <label *ngFor="let paymentMethod of UserPaymentMethods" 
-         class="flex items-center gap-4 p-4 rounded-xl border transition-all cursor-pointer"
-         [class.border-primary]="selectedPayment.details.includes(paymentMethod.cardNumber.slice(-4))"
-         [ngClass]="{ 'bg-primary/5': selectedPayment.details.includes(paymentMethod.cardNumber.slice(-4)) }">
-    
-    <input (change)="onPaymentChange('card', paymentMethod, paymentMethod.id)" 
-           class="text-primary focus:ring-primary h-5 w-5" name="payment" type="radio" />
-    
-    <span class="material-symbols-outlined text-slate-400">credit_card</span>
-    <div class="flex-grow">
-      <p class="text-sm font-bold">{{ isItVisaOrMasterCard(paymentMethod) }} terminada en {{ paymentMethod.cardNumber | slice:-4 }}</p>
-      <p class="text-xs text-slate-400">Expira {{ paymentMethod.expirationDate }}</p>
-    </div>
-  </label>
-
-  <label class="flex items-center gap-4 p-4 rounded-xl border transition-all cursor-pointer"
-         [class.border-primary]="selectedPayment.label === 'Pago a domicilio'"
-         [ngClass]="{ 'bg-primary/5': selectedPayment.label === 'Pago a domicilio' }">
-    
-    <input (change)="onPaymentChange('cash')" 
-           class="text-primary focus:ring-primary h-5 w-5" name="payment" type="radio" />
-    
-    <span class="material-symbols-outlined text-slate-400">payments</span>
-    <div class="flex-grow">
-      <p class="text-sm font-bold">Pago a domicilio</p>
-      <p class="text-xs text-slate-400">Efectivo o terminal al recolectar</p>
-    </div>
-  </label>
-</div>
+          <div class="flex items-center gap-4 p-4 rounded-xl border border-primary bg-primary/5">
+            <span class="material-symbols-outlined text-primary">payments</span>
+            <div class="flex-grow">
+              <p class="text-sm font-bold">Pago a domicilio</p>
+              <p class="text-xs text-slate-400">Efectivo o terminal al recolectar</p>
+            </div>
+            <span class="text-xs font-bold text-primary">Seleccionado</span>
+          </div>
         </section>
       </div>
     </div>
@@ -502,7 +494,7 @@
       <span class="material-symbols-outlined text-slate-300 text-sm">edit</span>
     </div>
   </div>
-   <div class="group cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 p-2 -m-2 rounded-xl transition-colors" routerLink="/payment-methods">
+   <div class="p-2 -m-2 rounded-xl">
   <div class="flex justify-between items-start">
     <div class="flex-1 min-w-0"> <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Método de pago</p>
       
@@ -656,7 +648,7 @@
       <div class="col-span-1 md:col-span-1">
         <div class="flex items-center gap-3 mb-6">
           <span class="material-symbols-outlined text-3xl text-primary">local_laundry_service</span>
-          <h2 class="text-xl font-black uppercase tracking-tight">Lavanderiaatucasa</h2>
+          <h2 class="text-xl font-black uppercase tracking-tight">Lavandería a tu casa</h2>
         </div>
         <p class="text-slate-400 text-sm leading-relaxed">Cuidado experto y puntualidad garantizada. Servicio premium a domicilio en toda la ciudad.</p>
       </div>
@@ -668,9 +660,6 @@
           </li>
           <li>
             <a class="hover:text-white transition-colors" routerLink="/address">Direcciones</a>
-          </li>
-          <li>
-            <a class="hover:text-white transition-colors" routerLink="/payment-methods">Métodos de Pago</a>
           </li>
           <li>
             <a class="hover:text-white transition-colors" routerLink="/coupons">Cupones</a>
@@ -701,7 +690,7 @@
       </div>
     </div>
     <div class="pt-8 border-t border-slate-800 text-slate-500 text-xs flex flex-col md:flex-row justify-between items-center gap-4">
-      <p>© 2024 Lavanderiaatucasa. Todos los derechos reservados.</p>
+      <p>© 2024 Lavandería a tu casa. Todos los derechos reservados.</p>
       <div class="flex gap-8">
         <a class="hover:text-white" href="#">Política de Privacidad</a>
         <a class="hover:text-white" href="#">Términos de Servicio</a>

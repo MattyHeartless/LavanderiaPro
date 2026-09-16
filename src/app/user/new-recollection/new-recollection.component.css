@@ -2,6 +2,98 @@
   animation: confirm-order-backdrop-in 220ms ease-out both;
 }
 
+.phone-reminder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--brand, #0f766e) 28%, transparent);
+  border-radius: 1rem;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--brand, #0f766e) 10%, white), transparent 72%),
+    var(--color-card, #ffffff);
+  box-shadow: 0 14px 34px -28px color-mix(in srgb, var(--brand, #0f766e) 75%, transparent);
+}
+
+.phone-reminder__signal {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: .875rem;
+  color: var(--brand, #0f766e);
+  background: color-mix(in srgb, var(--brand, #0f766e) 13%, transparent);
+}
+
+.phone-reminder__signal .material-symbols-outlined {
+  font-size: 1.45rem;
+}
+
+.phone-reminder__copy h2 {
+  margin: .1rem 0 0;
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.phone-reminder__copy p:not(.phone-reminder__eyebrow) {
+  margin: .25rem 0 0;
+  color: #64748b;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.phone-reminder__eyebrow {
+  margin: 0;
+  color: var(--brand, #0f766e);
+  font-size: .6875rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.phone-reminder__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: 0 .95rem;
+  border-radius: .75rem;
+  color: #ffffff;
+  background: var(--brand, #0f766e);
+  box-shadow: 0 9px 18px -12px color-mix(in srgb, var(--brand, #0f766e) 90%, transparent);
+  font-size: .875rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.phone-reminder__cta:hover { filter: brightness(1.04); }
+.phone-reminder__cta:active { transform: translateY(1px); }
+.phone-reminder__cta:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand, #0f766e) 35%, transparent); outline-offset: 3px; }
+.phone-reminder__cta .material-symbols-outlined { font-size: 1.1rem; }
+
+:host-context(.dark) .phone-reminder {
+  border-color: color-mix(in srgb, var(--brand, #0f766e) 35%, #334155);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand, #0f766e) 13%, #0f172a), #0f172a 72%);
+}
+
+:host-context(.dark) .phone-reminder__copy h2 { color: #f8fafc; }
+:host-context(.dark) .phone-reminder__copy p:not(.phone-reminder__eyebrow) { color: #cbd5e1; }
+
+@media (max-width: 767px) {
+  .phone-reminder {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .phone-reminder__cta { grid-column: 1 / -1; width: 100%; }
+}
+
 .confirm-order-modal {
   animation: confirm-order-modal-in 300ms cubic-bezier(.16, 1, .3, 1) both;
   transform-origin: 50% 42%;

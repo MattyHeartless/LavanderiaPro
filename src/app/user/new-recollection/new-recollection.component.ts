@@ -1,6 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Addresses, PaymentMethod, ProfileService } from '../services/profile.service';
+import { Addresses, ProfileService } from '../services/profile.service';
 import { CatalogsService, PickupSchedule, Service, ServiceItem, ServicePricingOption, UserAddress } from '../services/catalogs.service';
 import { CommonModule } from '@angular/common';
 import { CalendarComponent } from '../utils/calendar';
@@ -20,12 +20,12 @@ import { AccountMenuComponent } from '../../shared/account-menu/account-menu.com
 export class NewRecollectionComponent implements OnDestroy {
 readonly baseDeliveryFee = 25;
 isConfirming = false;
+isPhoneCheckComplete = false;
 isConfirmModalOpen = false;
 isConfirmModalClosing = false;
 isMobileMenuOpen = false;
 public user_session: any = null;
 UserAddresses : Addresses[] = [];
-UserPaymentMethods: PaymentMethod[] = [];
 Services: Service[] = [];
 selectedPricingOptions: Record<string, string> = {};
 expandedBulkOptions: Record<string, boolean> = {};
@@ -41,7 +41,7 @@ readonly availableHours: string[] = [
 cart: ServiceItem[] = [];
 selectedPickup: PickupSchedule = { date: '', datelabel: '', timeSlot: '' };
 selectedAddress: UserAddress = {title: '',fullAddress: ''};
-selectedPayment = {id: 0,label: 'No seleccionado', icon: 'payments', details: ''};
+selectedPayment = {id: 0, label: 'Pago a domicilio', icon: 'payments', details: 'Efectivo o Terminal'};
 private confirmModalCloseTimer: ReturnType<typeof setTimeout> | null = null;
  
   
@@ -59,7 +59,6 @@ private confirmModalCloseTimer: ReturnType<typeof setTimeout> | null = null;
     ngOnInit() {
     this.loadUserData();
     this.getAddresses();
-    this.getPaymentMethods();
     this.getServices();
     this.getDeliveryModes();
     this.calendar.setDayLabel();  }
@@ -95,6 +94,17 @@ closeMobileMenu() {
         console.error('Error al recuperar la sesión del usuario', error);
       }
     }
+
+    this.authService.getCurrentUser().subscribe({
+      next: (user) => {
+        this.user_session = { ...this.user_session, ...user };
+        this.isPhoneCheckComplete = true;
+      },
+      error: (error) => {
+        console.error('No fue posible actualizar los datos de contacto del usuario', error);
+        this.isPhoneCheckComplete = true;
+      }
+    });
   }
 
   private get sessionUserId(): string {
@@ -107,6 +117,30 @@ closeMobileMenu() {
 
   private get sessionUserPhone(): string {
     return this.user_session?.phoneNumber ?? '';
+  }
+
+  get hasValidPhone(): boolean {
+    const digits = this.sessionUserPhone.replace(/\D/g, '');
+    const localNumber = digits.startsWith('52') && digits.length === 12 ? digits.slice(2) : digits;
+    return /^[1-9]\d{9}$/.test(localNumber);
+  }
+
+  get shouldShowPhoneReminder(): boolean {
+    return this.isPhoneCheckComplete && !this.hasValidPhone;
+  }
+
+  goToProfileForPhone(): void {
+    this.router.navigate(['/profile'], { queryParams: { requiredField: 'phone' } });
+  }
+
+  private requirePhoneBeforeOrder(): boolean {
+    if (this.hasValidPhone) {
+      return false;
+    }
+
+    this.notifications.warning('Agrega un celular válido para recibir actualizaciones de tu pedido.');
+    this.goToProfileForPhone();
+    return true;
   }
 
     getAddresses(): void {
@@ -135,20 +169,6 @@ closeMobileMenu() {
   console.log('Dirección seleccionada:', this.selectedAddress);
 }
 
-      getPaymentMethods(): void {
-    
-      this.profileService.getPaymentMethods(this.sessionUserId).subscribe({
-        next: (paymentMethods: any) => {
-          this.UserPaymentMethods = paymentMethods.data;
-          console.log('Payment methods loaded:', this.UserPaymentMethods);
-        },
-        error: (err: any) => {
-          console.error('Error loading payment methods:', err);
-        }
-      });
-    
-  }
-
     getServices() {
       return this.catalogService.getServices().subscribe({
         next: (response) => {
@@ -173,16 +193,6 @@ closeMobileMenu() {
           console.error('Error loading services:', err);
         }
       });
-    }
-
-    isItVisaOrMasterCard(paymentMethod: PaymentMethod) {
-      if(paymentMethod.cardNumber.startsWith('4')){
-        return 'Visa';
-      } else if(paymentMethod.cardNumber.startsWith('5')){
-        return 'MasterCard';
-      } else {
-        return 'American';
-      }
     }
 
     getDeliveryModes() {
@@ -564,24 +574,6 @@ get availablePickupHours(): string[] {
     };
   }
 
-    onPaymentChange(type: 'card' | 'cash', data?: any, id?: number | string) {
-      if (type === 'card') {
-        this.selectedPayment = {
-          id: typeof id === 'string' ? parseInt(id, 10) : (id || 0),
-          label: this.isItVisaOrMasterCard(data),
-          icon: 'credit_card',
-          details: `•••• ${data.cardNumber.slice(-4)}`
-        };
-      } else {
-        this.selectedPayment = {
-          id: 0,
-          label: 'Pago a domicilio',
-          icon: 'payments',
-          details: 'Efectivo o Terminal'
-        };
-      }
-    }
-
     get isOrderValid(): boolean {
       const hasInvalidBulkItem = this.cart.some(item =>
         (item.uoM === 'BULTO' || item.pricingOptionName?.toLowerCase().includes('bulto')) &&
@@ -600,6 +592,10 @@ get availablePickupHours(): string[] {
     }
 
     openConfirmModal() {
+      if (this.requirePhoneBeforeOrder()) {
+        return;
+      }
+
       if (!this.isOrderValid || this.isConfirming) {
         return;
       }
@@ -634,6 +630,10 @@ get availablePickupHours(): string[] {
     }
 
     confirmOrder() {
+      if (this.requirePhoneBeforeOrder()) {
+        return;
+      }
+
       const selectedAddressData = this.UserAddresses.find(addr => addr.title === this.selectedAddress.title);
       
       if (!selectedAddressData) {

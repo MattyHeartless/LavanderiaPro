@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, ChangePasswordRequest, UpdateRequest } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { UtilService } from '../../shared/util';
@@ -15,10 +15,12 @@ import { AccountMenuComponent } from '../../shared/account-menu/account-menu.com
 export class ProfileComponent {
   readonly minPasswordLength = 10;
   isSaving = false;
+  isChangingPassword = false;
   isMobileMenuOpen = false;
   showCurrentPassword = false;
   showNewPassword = false;
   isNewPasswordFocused = false;
+  isPhoneRequired = false;
   passwordErrorMessage = '';
   model: UpdateRequest = {
     id: '',
@@ -28,7 +30,6 @@ export class ProfileComponent {
   };
 
   passwordModel : ChangePasswordRequest = {
-    email: '',
     currentPassword: '',
     newPassword: ''
   };
@@ -37,18 +38,19 @@ export class ProfileComponent {
   constructor(
      private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     public util: UtilService,
     private notifications: NotificationService
   ) {}
 
   
   ngOnInit() {
-
+    this.isPhoneRequired = this.route.snapshot.queryParamMap.get('requiredField') === 'phone';
     this.loadUserData();
   }
 
   get newPasswordChecks() {
-    const password = this.model.newPassword ?? '';
+    const password = this.passwordModel.newPassword ?? '';
 
     return [
       {
@@ -79,11 +81,15 @@ export class ProfileComponent {
   }
 
   get isPasswordChangeRequested() {
-    return !!this.model.currentPassword || !!this.model.newPassword;
+    return !!this.passwordModel.currentPassword || !!this.passwordModel.newPassword;
   }
 
   get canSubmitPasswordChange() {
-    return !!this.model.currentPassword && !!this.model.newPassword && this.isNewPasswordValid;
+    return !!this.passwordModel.currentPassword && !!this.passwordModel.newPassword && this.isNewPasswordValid;
+  }
+
+  get canChangePassword() {
+    return this.user_session?.authenticationProvider === 'Password';
   }
 
   toggleCurrentPassword() {
@@ -125,43 +131,33 @@ export class ProfileComponent {
         console.error('Error al recuperar la sesión del usuario', error);
       }
     }
+
+    this.authService.getCurrentUser().subscribe({
+      next: (user) => {
+        this.user_session = { ...this.user_session, ...user };
+        this.model.fullName = user.fullName;
+        this.model.email = user.email;
+        this.model.phoneNumber = user.phoneNumber;
+        this.model.id = user.id ?? this.model.id;
+      },
+      error: (error) => console.error('No fue posible actualizar el tipo de acceso de la cuenta', error)
+    });
   }
 
   updateUserData() {
-    if (this.isPasswordChangeRequested && !this.canSubmitPasswordChange) {
-      this.passwordErrorMessage = 'Para cambiar la contraseña, captura la actual y una nueva contraseña válida.';
-      this.notifications.warning(this.passwordErrorMessage);
+    if (this.isPhoneRequired && !this.hasValidPhone(this.model.phoneNumber)) {
+      this.notifications.warning('Captura un celular válido de 10 dígitos para recibir actualizaciones de tu pedido.');
       return;
     }
 
-    this.passwordErrorMessage = '';
     this.isSaving = true;
     this.authService.update(this.model).subscribe({
       next: (response) => {
          this.isSaving = false;
-        this.user_session = response;
+        this.user_session = { ...this.user_session, ...response };
         console.log('Usuario actualizado:', response);
-       if (this.model.currentPassword != "" && this.model.newPassword != "") {
-          //Actualiza la contraseña
-          this.passwordModel.email = this.model.email!;
-          this.passwordModel.currentPassword = this.model.currentPassword!;
-          this.passwordModel.newPassword = this.model.newPassword!;
-          this.authService.changePassword(this.passwordModel).subscribe({
-            next: (response) => {
-              this.isSaving = false;
-              console.log("Contraseña actualizada:", response);
-              this.notifications.success('Tus datos y contraseña se actualizaron correctamente.');
-            },
-            error: (error) => {
-              this.isSaving = false;
-              console.error("Error al actualizar contraseña:", error);
-              this.notifications.error(error, 'Tus datos se guardaron, pero no fue posible cambiar la contraseña.');
-            }
-          });
-       }
-       else {
-         this.notifications.success('Tus datos se actualizaron correctamente.');
-       }
+       this.isPhoneRequired = false;
+       this.notifications.success('Tus datos se actualizaron correctamente.');
       },
       error: (error) => {
         this.isSaving = false;
@@ -169,5 +165,37 @@ export class ProfileComponent {
         this.notifications.error(error, 'No fue posible actualizar tus datos.');
       }
     });
+  }
+
+  changePassword() {
+    if (!this.canChangePassword || this.isChangingPassword) {
+      return;
+    }
+
+    if (!this.canSubmitPasswordChange) {
+      this.passwordErrorMessage = 'Para cambiar la contraseña, captura la actual y una nueva contraseña válida.';
+      this.notifications.warning(this.passwordErrorMessage);
+      return;
+    }
+
+    this.passwordErrorMessage = '';
+    this.isChangingPassword = true;
+    this.authService.changePassword(this.passwordModel).subscribe({
+      next: () => {
+        this.passwordModel = { currentPassword: '', newPassword: '' };
+        this.isChangingPassword = false;
+        this.notifications.success('Tu contraseña se actualizó correctamente.');
+      },
+      error: (error) => {
+        this.isChangingPassword = false;
+        this.notifications.error(error, 'No fue posible cambiar la contraseña.');
+      }
+    });
+  }
+
+  private hasValidPhone(phoneNumber?: string): boolean {
+    const digits = (phoneNumber ?? '').replace(/\D/g, '');
+    const localNumber = digits.startsWith('52') && digits.length === 12 ? digits.slice(2) : digits;
+    return /^[1-9]\d{9}$/.test(localNumber);
   }
 }
