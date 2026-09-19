@@ -1,8 +1,16 @@
 <main class="flex flex-1 flex-col @container">
+  <section class="relative h-40 overflow-hidden bg-[#e8f3f0] md:hidden" aria-label="Lavandería a tu casa">
+    <img class="h-full w-full object-cover" src="/images/login-fresh-laundry-v1.png" alt="Ropa limpia doblada junto a una bolsa de lavandería" style="object-position: center 43%;">
+    <div class="absolute inset-0 bg-gradient-to-t from-[#123630]/55 via-[#123630]/5 to-transparent"></div>
+    <div class="absolute bottom-4 left-5 flex items-center gap-2 rounded-full bg-white/88 py-1.5 pl-2 pr-3 shadow-sm backdrop-blur-sm">
+      <img class="h-7 w-7 object-contain" src="/images/lavanderiapro-logo-mark.png" alt="" aria-hidden="true">
+      <span class="text-sm font-black text-[#173d38]">Lavandería a tu casa</span>
+    </div>
+  </section>
   <div class="flex flex-1 flex-col md:flex-row">
     <!-- Left Side: Image (Hero Section Style) -->
     <div class="hidden md:flex w-1/2 relative overflow-hidden bg-primary/10">
-      <div class="absolute inset-0 bg-cover bg-center" data-alt="Delivery person delivering clean laundry in plastic wrap to a happy customer" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDgMHRV1PtvFMkqZabpfOu9OGTo9b3KGsQd-AhzJiSRyX_jcwvczUhDxFHGP0snsfwqpz5zqNlQTti9_CzioA-Hu43nLWGnR3dtuWmxL4whMpaVRfA7--N3Z_ya6kJYELJ2IFrA9SKqvbIkezTTaP-RTODRdDgQYZnKnwXBUJDjNvRNoF6dihj3B9r_m_qjRziouCIlLMmkFGrgZSM8cmH-g2PYXzrOyE8HkQRf-aXPbLZr7IsHenUL84hMLkEu65XaPICQ30NNjbA");'></div>
+      <div class="absolute inset-0 bg-cover bg-center" data-alt="Persona doblando ropa limpia junto a una bolsa de lavandería" style='background-image: url("/images/login-fresh-laundry-v1.png");'></div>
       <div class="absolute inset-0 bg-gradient-to-r from-background-dark/20 to-transparent"></div>
       <div class="relative z-10 flex flex-col justify-end p-20 text-white">
         <h2 class="text-4xl font-black mb-4">Lavandería de alta calidad, entregada en tu puerta.</h2>
@@ -18,8 +26,8 @@
           <p class="text-[#4e976a] dark:text-primary/80 text-base font-normal"> ¡Hola de nuevo! Gestiona tus pedidos en segundos. </p>
         </div>
         <!-- Social Login -->
-        <div class="flex w-full justify-center min-h-12" [class.opacity-60]="googleLoading" [class.pointer-events-none]="googleLoading">
-          <div #googleSignInButton></div>
+        <div class="flex w-full max-w-full justify-center min-h-12" [class.opacity-60]="googleLoading" [class.pointer-events-none]="googleLoading">
+          <div #googleSignInButton class="max-w-full"></div>
         </div>
         <div class="relative flex items-center py-2">
           <div class="flex-grow border-t border-[#d0e7d9] dark:border-white/10"></div>
@@ -84,6 +92,7 @@
     
     @if (!loading) {
       <span class="truncate">Ingresar</span>
+      <span class="material-symbols-outlined ml-2 text-xl" aria-hidden="true">login</span>
     } @else {
       <div class="flex items-center gap-3">
         <svg class="animate-spin h-5 w-5 text-[#0e1b13]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

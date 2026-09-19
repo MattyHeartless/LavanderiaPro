@@ -69,13 +69,16 @@ model: LoginRequest = {
           client_id: this.googleClientId,
           callback: (response) => this.zone.run(() => this.loginWithGoogle(response))
         });
-        window.google?.accounts.id.renderButton(this.googleSignInButton!.nativeElement, {
+        const buttonContainer = this.googleSignInButton!.nativeElement;
+        const availableWidth = buttonContainer.parentElement?.clientWidth ?? 400;
+
+        window.google?.accounts.id.renderButton(buttonContainer, {
           type: 'standard',
           theme: 'outline',
           size: 'large',
           text: 'continue_with',
           shape: 'rectangular',
-          width: 440
+          width: Math.min(400, Math.floor(availableWidth))
         });
       })
       .catch(() => {
